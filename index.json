@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-24T23:34:22+08:00",
+  "plugins": [
+    {
+      "id": "example.hello",
+      "name": "示例插件",
+      "version": "1.0.0",
+      "summary": "验证插件市场下载、安装和加载流程的示例插件。",
+      "description": "一个最小 LauncherPlugin 示例，声明了“发送问候”面板操作，可通过插件市场安装并立即启用。",
+      "author": "GGBond",
+      "tags": [
+        "示例",
+        "测试"
+      ],
+      "icon": "",
+      "jar": "plugins/example.hello/example.hello-1.0.0.jar",
+      "sha256": "92b079e5c66552f4181d2c6f2d15ba2f3ff2cdaec452e456a43ed50101799915",
+      "size": 1461,
+      "api_version": 1,
+      "min_app_version": "",
+      "updated_at": "2026-12-24T23:34:22+08:00"
+    }
+  ]
+}
