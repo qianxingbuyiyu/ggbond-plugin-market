@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-25T00:36:22+08:00",
+  "updated_at": "2026-12-25T00:40:52+08:00",
   "plugins": [
     {
       "id": "example.hello",
@@ -34,11 +34,11 @@
       ],
       "icon": "",
       "jar": "plugins/ggbond.batch_commands/ggbond.batch_commands-1.0.0.jar",
-      "sha256": "f7668d9c98fb2a2a4748a6fef07ac6e54517fede112dc07c52651ed92d198ef2",
-      "size": 7852,
+      "sha256": "3d854b475db4f8911d8f322c6916e80916ca18e59875d161e1e9ff4568b85930",
+      "size": 8011,
       "api_version": 1,
       "min_app_version": "",
-      "updated_at": "2026-12-25T00:36:22+08:00"
+      "updated_at": "2026-12-25T00:40:52+08:00"
     },
     {
       "id": "ggbond.midi_music",
@@ -53,11 +53,11 @@
       ],
       "icon": "",
       "jar": "plugins/ggbond.midi_music/ggbond.midi_music-1.0.0.jar",
-      "sha256": "cd14147fedbe15cde5783e47b9e443dc539d458d2dd05b7ace289e02ca13d90b",
-      "size": 10304,
+      "sha256": "2d3c7601bf7e81e8e170b8b0e213e7fac9fe08c462686cb3d5a7dba9265ecc4e",
+      "size": 10459,
       "api_version": 1,
       "min_app_version": "",
-      "updated_at": "2026-12-25T00:36:22+08:00"
+      "updated_at": "2026-12-25T00:40:52+08:00"
     },
     {
       "id": "ggbond.room_manager",
@@ -76,7 +76,7 @@
       "size": 9497,
       "api_version": 1,
       "min_app_version": "",
-      "updated_at": "2026-12-25T00:36:22+08:00"
+      "updated_at": "2026-12-25T00:40:52+08:00"
     }
   ]
 }
