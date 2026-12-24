@@ -8,7 +8,7 @@
 
 - 市场是**纯静态仓库**：没有服务端 API、数据库、登录或鉴权。客户端只做三类网络操作：
   1. `GET index.json`（目录）；
-  2. 对 `index.json` 做镜像测速；
+  2. 对 `index.json` 做延迟探测并对 `speedtest.bin` 做吞吐测速；
   3. `GET` 目录中声明的 JAR（及 UI 按需获取图标）。
 - 客户端不发送任何 token、Cookie 或账号信息；默认镜像均支持匿名读取，因此仓库应为 public。
 - 客户端不自动安装插件：下载结果只是应用私有缓存里的一个 JAR 文件。安装仍由启动器的插件中心导入流程完成。
@@ -25,7 +25,8 @@
 | `repo` | string | `ggbond-plugin-market` | GitHub 仓库名 |
 | `branch` | string | `main` | 分支/标签；**不能包含斜杠**，匹配 `[A-Za-z0-9._-]{1,100}` |
 | `selected_mirror` | string | `auto` | `auto` 或具体镜像 id（见第 4 节） |
-| `last_fastest` | string | （无） | 最近一次测速中延迟最低的可用镜像 id |
+| `last_fastest` | string | （无） | 最近一次实测下载速度最高的镜像 id |
+| `last_speeds` | string | （无） | 最近一次实测吞吐 JSON：`{"jsdelivr":1350000,...}`，单位字节/秒；未实测或失败不写入 |
 | `last_latencies` | string | （无） | 最近一次测速统计 JSON 文本：`{"direct":123,"jsdelivr":-1,...}`；成功为毫秒延迟，失败为 `-1` |
 
 - 构造 `PluginMarketClient` 时读取 `owner`/`repo`/`branch`；无效值回退默认值，不抛异常。
@@ -157,6 +158,8 @@ UTF-8 编码的 JSON 对象，当前 schema 版本为 **1**：
   固定镜像失败时会继续兜底其余镜像。
 
 ## 5. 镜像测速（`speedTest`）
+
+分两阶段：先对全部镜像并发探测 `index.json`（6 秒）得到延迟和可用性；再从可用镜像里选延迟最快的前 6 个并发下载仓库根目录 `speedtest.bin`（512 KiB，限时 9 秒）计算真实吞吐（字节/秒）。最终优先按 `bytesPerSecond` 降序排列，没有吞吐数据的按延迟升序。`MirrorResult` 增加 `bytesPerSecond` 字段；`speedtest.bin` 缺失时该镜像 `bytesPerSecond=0`。
 
 - 对全部镜像（当前 27 个）**并发**执行 `GET index.json`，使用独立线程池（守护线程）。
 - 整体限时 **6 秒**（`invokeAll` 等待上限）；每个探测内部也有 6 秒硬期限与 connect/read 超时。
@@ -465,7 +468,7 @@ PluginMarketClient.DEFAULT_BRANCH       // "main"
 | 项目 | 限制 |
 | --- | --- |
 | 目录响应 | 512 KiB（524,288 字节），每镜像 12 秒硬期限 |
-| 镜像测速 | 4 镜像并发，整体 6 秒，探测读取前 4096 字节 |
+| 镜像测速 | 27 镜像并发延迟探测 6 秒；最快 6 个并发下载 512 KiB 测吞吐 |
 | 插件 JAR | 32 MiB（33,554,432 字节） |
 | 下载连接/读/总时限 | 15 秒 / 30 秒 / 每镜像 10 分钟 |
 | 并发 | 同一客户端同一时间 1 个市场操作 |
