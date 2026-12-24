@@ -20,6 +20,7 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -43,6 +44,7 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
     private static volatile boolean running;
     private static volatile String status = "就绪";
     private static volatile long sentLines;
+    private static volatile long totalLines;
 
     @Override
     public String id() {
@@ -67,8 +69,12 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
             JSONObject payload = new JSONObject(event.payloadJson());
             String relative = payload.optString("file", "");
             String charsetName = payload.optString("charset", "UTF-8");
-            int delay = payload.optInt("delay_ms", 50);
-            String result = startRequest(relative, charsetName, delay);
+            int rate = payload.has("rate") ? payload.optInt("rate", 100)
+                    : payload.has("rate_per_second") ? payload.optInt("rate_per_second", 100)
+                    : payload.has("cps") ? payload.optInt("cps", 100)
+                    : payload.has("delay_ms") ? Math.max(1, 1000 / Math.max(1, payload.optInt("delay_ms", 50)))
+                    : 100;
+            String result = startRequest(relative, charsetName, rate);
             if (!STARTED.equals(result) && !"正在运行。".equals(result) && !running) {
                 status = result;
             }
@@ -89,9 +95,10 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
         if ("run".equals(actionId)) {
             String relative = values == null ? null : values.get("file");
             String charsetName = values == null ? null : values.get("charset");
-            String delayText = values == null ? null : values.get("delay_ms");
+            String rateText = values == null ? null : values.get("rate");
+            if (rateText == null && values != null) rateText = values.get("cps");
             return startRequest(relative, charsetName == null ? "AUTO" : charsetName,
-                    parseDelay(delayText));
+                    parseRate(rateText));
         }
         if ("cancel".equals(actionId)) {
             if (running) {
@@ -115,8 +122,8 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
                 new PluginUiField("charset", "字符编码", "AUTO 自动识别 BOM",
                         "select", "AUTO", false,
                         Arrays.asList("AUTO", "UTF-8", "GBK", "UTF-16LE", "UTF-16BE")),
-                new PluginUiField("delay_ms", "每条间隔(ms)", "范围 25–2000",
-                        "number", "50", false, null));
+                new PluginUiField("rate", "每秒命令数", "1 秒发送多少条，例如 100",
+                        "number", "100", false, null));
         List<PluginUiAction> actions = Arrays.asList(
                 new PluginUiAction("run", "发送命令文件", "", runFields),
                 new PluginUiAction("cancel", "取消发送", "", null));
@@ -126,7 +133,7 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
 
     /** Checks the request, resolves the file and starts the worker. Returns a user-facing result. */
     private static synchronized String startRequest(String relative, String charsetName,
-                                                   int delayMillis) {
+                                                   int commandsPerSecond) {
         if (running) return "正在运行。";
         PluginContext context = CONTEXT;
         if (context == null) return "插件上下文不可用。";
@@ -138,7 +145,7 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
         if (normalizedCharset == null) {
             return "不支持的编码：" + (charsetName == null ? "" : charsetName.trim());
         }
-        if (!start(file, normalizedCharset, delayMillis, context)) {
+        if (!start(file, normalizedCharset, commandsPerSecond, context)) {
             if (running) return "正在运行。";
             if (context.engineState() != 3) return "游戏未启动。";
             return "文件不存在。";
@@ -146,7 +153,7 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
         return STARTED;
     }
 
-    private static synchronized boolean start(File file, String charsetName, int delayMillis,
+    private static synchronized boolean start(File file, String charsetName, int commandsPerSecond,
                                               PluginContext context) {
         if (running || file == null || !file.isFile() || !file.canRead()) return false;
         if (!isInsideUserFiles(file)) return false;
@@ -154,11 +161,12 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
         running = true;
         CANCEL.set(false);
         sentLines = 0;
+        totalLines = 0;
         status = "正在读取命令文件…";
-        final int delay = Math.max(25, Math.min(2000, delayMillis));
+        final int rate = Math.max(1, Math.min(1000, commandsPerSecond));
         final String encoding = charsetName == null || charsetName.trim().isEmpty()
                 ? "AUTO" : charsetName.trim();
-        WORKER.execute(() -> sendLines(file, encoding, delay));
+        WORKER.execute(() -> sendLines(file, encoding, rate));
         return true;
     }
 
@@ -179,10 +187,82 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
         return sentLines;
     }
 
-    private static void sendLines(File file, String encoding, int delayMillis) {
+    private static void sendLines(File file, String encoding, int commandsPerSecond) {
         long lineNumber = 0;
         long sent = 0;
         final PluginContext context = CONTEXT;
+        final long startedAt = System.nanoTime();
+        final long intervalNanos = 1_000_000_000L / Math.max(1, commandsPerSecond);
+        try {
+            totalLines = countCommands(file, encoding);
+            long nextAt = startedAt;
+            try (PushbackInputStream input = new PushbackInputStream(new FileInputStream(file), 4)) {
+                Charset charset = chooseCharset(input, encoding);
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(input,
+                        charset.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                                .onUnmappableCharacter(CodingErrorAction.REPORT)), 64 * 1024)) {
+                    String line;
+                    while ((line = readBoundedLine(reader, MAX_LINE_CHARS)) != null) {
+                        lineNumber++;
+                        if (CANCEL.get()) {
+                            finishStatus("已取消；已发送 " + sent + " 条命令。", sent, progress(sent),
+                                    speed(sent, startedAt), lineNumber, false);
+                            return;
+                        }
+                        String command = line.trim();
+                        if (command.startsWith("\uFEFF")) command = command.substring(1).trim();
+                        if (command.isEmpty() || command.startsWith("#")) continue;
+                        if (command.startsWith("/")) command = command.substring(1).trim();
+                        int byteLength = command.getBytes(StandardCharsets.UTF_8).length;
+                        if (byteLength == 0) continue;
+                        if (byteLength > MAX_COMMAND_UTF8_BYTES) {
+                            finishStatus("第 " + lineNumber + " 行超过 32 KiB 原生命令限制，已停止。",
+                                    sent, progress(sent), speed(sent, startedAt), lineNumber, false);
+                            return;
+                        }
+                        long now = System.nanoTime();
+                        long waitNanos = nextAt - now;
+                        if (waitNanos > 0) {
+                            try {
+                                Thread.sleep(waitNanos / 1_000_000L, (int) (waitNanos % 1_000_000L));
+                            } catch (InterruptedException interrupted) {
+                                Thread.currentThread().interrupt();
+                                finishStatus("任务已中断；已发送 " + sent + " 条命令。", sent,
+                                        progress(sent), speed(sent, startedAt), lineNumber, false);
+                                return;
+                            }
+                        }
+                        nextAt += intervalNanos;
+                        if (CANCEL.get()) {
+                            finishStatus("已取消；已发送 " + sent + " 条命令。", sent, progress(sent),
+                                    speed(sent, startedAt), lineNumber, false);
+                            return;
+                        }
+                        if (context == null || !context.sendCommand(command)) {
+                            finishStatus("第 " + lineNumber + " 行未进入引擎队列；已发送 " + sent + " 条命令。",
+                                    sent, progress(sent), speed(sent, startedAt), lineNumber, false);
+                            return;
+                        }
+                        sent++;
+                        sentLines = sent;
+                        if (sent == 1 || sent % 10 == 0) {
+                            status = statusPayload(progress(sent), speed(sent, startedAt),
+                                    "已发送 " + sent + (totalLines > 0 ? "/" + totalLines : "") + " 条命令");
+                        }
+                    }
+                }
+            }
+            int progress = progress(sent);
+            finishStatus("发送完成：" + sent + " 条命令。", sent, progress, speed(sent, startedAt),
+                    lineNumber, true);
+        } catch (Exception error) {
+            finishStatus("读取/发送失败（第 " + Math.max(1, lineNumber) + " 行）：" + error.getMessage(),
+                    sent, progress(sent), speed(sent, startedAt), lineNumber, false);
+        }
+    }
+
+    private static long countCommands(File file, String encoding) {
+        long count = 0;
         try (PushbackInputStream input = new PushbackInputStream(new FileInputStream(file), 4)) {
             Charset charset = chooseCharset(input, encoding);
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(input,
@@ -190,46 +270,46 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
                             .onUnmappableCharacter(CodingErrorAction.REPORT)), 64 * 1024)) {
                 String line;
                 while ((line = readBoundedLine(reader, MAX_LINE_CHARS)) != null) {
-                    lineNumber++;
-                    if (CANCEL.get()) {
-                        finish("已取消；已发送 " + sent + " 行。", sent, lineNumber, false);
-                        return;
-                    }
                     String command = line.trim();
                     if (command.startsWith("\uFEFF")) command = command.substring(1).trim();
                     if (command.isEmpty() || command.startsWith("#")) continue;
                     if (command.startsWith("/")) command = command.substring(1).trim();
-                    int byteLength = command.getBytes(StandardCharsets.UTF_8).length;
-                    if (byteLength == 0) continue;
-                    if (byteLength > MAX_COMMAND_UTF8_BYTES) {
-                        finish("第 " + lineNumber + " 行超过 32 KiB 原生命令限制，已停止。",
-                                sent, lineNumber, false);
-                        return;
-                    }
-                    if (context == null || !context.sendCommand(command)) {
-                        finish("第 " + lineNumber + " 行未进入引擎队列；已发送 " + sent + " 行。",
-                                sent, lineNumber, false);
-                        return;
-                    }
-                    sent++;
-                    sentLines = sent;
-                    if (sent == 1 || sent % 25 == 0) {
-                        status = "已排队 " + sent + " 条命令…";
-                    }
-                    try {
-                        Thread.sleep(delayMillis);
-                    } catch (InterruptedException interrupted) {
-                        Thread.currentThread().interrupt();
-                        finish("任务已中断；已发送 " + sent + " 行。", sent, lineNumber, false);
-                        return;
-                    }
+                    if (!command.isEmpty()) count++;
                 }
             }
-            finish("发送完成：" + sent + " 条命令。", sent, lineNumber, true);
-        } catch (Exception error) {
-            finish("读取/发送失败（第 " + Math.max(1, lineNumber) + " 行）：" + error.getMessage(),
-                    sent, lineNumber, false);
+        } catch (Exception ignored) {
+            return 0;
         }
+        return count;
+    }
+
+    private static int progress(long sent) {
+        long total = totalLines;
+        if (total <= 0) return 0;
+        return (int) Math.max(0, Math.min(100, sent * 100L / total));
+    }
+
+    private static double speed(long sent, long startedAtNanos) {
+        long elapsed = System.nanoTime() - startedAtNanos;
+        if (elapsed <= 0 || sent <= 0) return 0.0;
+        return sent * 1_000_000_000.0 / elapsed;
+    }
+
+    private static String statusPayload(int progress, double commandsPerSecond, String text) {
+        return String.format(Locale.ROOT, "GGBOND_STATUS|progress=%d|speed=%.1f|text=%s",
+                progress, commandsPerSecond, text == null ? "" : text);
+    }
+
+    private static synchronized void finishStatus(String message, long sent, int progress,
+                                                  double commandsPerSecond, long line,
+                                                  boolean success) {
+        if (success && CANCEL.get()) {
+            message = "已取消；已发送 " + sent + " 条命令。";
+            success = false;
+        }
+        running = false;
+        status = statusPayload(progress, commandsPerSecond, message);
+        CANCEL.set(false);
     }
 
     private static String readBoundedLine(BufferedReader reader, int maxChars) throws IOException {
@@ -335,25 +415,16 @@ public final class BatchCommandsPlugin implements LauncherPlugin, LauncherPlugin
         }
     }
 
-    private static int parseDelay(String raw) {
+    private static int parseRate(String raw) {
         String trimmed = raw == null ? "" : raw.trim();
-        if (trimmed.isEmpty()) return 50;
+        if (trimmed.isEmpty()) return 100;
         try {
             long value = Long.parseLong(trimmed);
-            return (int) Math.max(25L, Math.min(2000L, value));
+            return (int) Math.max(1L, Math.min(1000L, value));
         } catch (NumberFormatException error) {
-            return 50;
+            return 100;
         }
     }
 
-    private static synchronized void finish(String message, long sent, long line,
-                                            boolean success) {
-        if (success && CANCEL.get()) {
-            message = "已取消；已发送 " + sent + " 行。";
-            success = false;
-        }
-        running = false;
-        status = message;
-        CANCEL.set(false);
-    }
+
 }
