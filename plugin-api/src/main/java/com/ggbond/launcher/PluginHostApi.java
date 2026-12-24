@@ -18,4 +18,7 @@ public interface PluginHostApi {
     long sendFileDescriptor(int fileDescriptor, long fileSize, int packetId);
 
     boolean cancelFileTransfer(long transferId);
+
+    /** Built-in authenticated NetEase API bridge; returns a JSON result string. */
+    String apiCall(String method, String argumentsJson);
 }
