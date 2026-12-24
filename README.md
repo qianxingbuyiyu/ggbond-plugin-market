@@ -199,3 +199,39 @@ PY
 - 先上传 JAR 与图标，最后更新 `index.json`。
 - 社区投稿仓库：`qianxingbuyiyu/ggbond-plugin-community`（启动器内「仓库」→「社区仓库」）。
 - 请勿把 GitHub Token 写入仓库或脚本；`scripts/push-market.sh` 只读取环境变量 `GITHUB_TOKEN`。
+
+## 纯源码 Java 插件与 MCP
+
+仓库自带 `plugin-api/` 接口源码、`sources/` 示例源码和构建脚本，写 Java 源码即可生成 DEX 插件，无需手动打包 ServiceLoader。
+
+```bash
+# 需要 ANDROID_HOME / ANDROID_SDK_ROOT（含 platforms/android-*/android.jar 与 build-tools/*/d8）
+bash scripts/build-plugin.sh sources/ggbond.midi_music plugins/ggbond.midi_music/ggbond.midi_music-1.0.0.jar
+```
+
+脚本会自动编译 `plugin-api`、用 `javac` + `d8` 生成 `classes.dex`，写入 `META-INF/services/com.ggbond.launcher.LauncherPlugin`，并校验只包含一个实现。
+
+### MCP 工具（AI 辅助开发）
+
+`scripts/ggbond-plugin-mcp.py` 是一个标准输入输出的 MCP 服务器（JSON-RPC 2.0，仅用 Python 标准库），提供：
+
+- `scaffold_plugin`：在 `sources/<id>/` 生成单文件 Java 插件模板
+- `build_plugin`：把源码目录/文件编译为只读插件 JAR
+- `validate_plugin`：检查 DEX、ServiceLoader、是否误打包 API 类
+- `list_sources` / `read_plugin_api`：查看已有源码与插件 API 文档
+
+MCP 客户端配置示例：
+
+```json
+{
+  "mcpServers": {
+    "ggbond-plugin-dev": {
+      "command": "python3",
+      "args": ["/path/to/plugin-market-repo/scripts/ggbond-plugin-mcp.py"],
+      "env": {"GGBOND_MARKET_ROOT": "/path/to/plugin-market-repo", "ANDROID_SDK_ROOT": "/path/to/android-sdk"}
+    }
+  }
+}
+```
+
+`sources/` 目录下的三个插件（批量命令/建筑、音乐播放、房间管理）就是纯 Java 源码示例。
