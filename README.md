@@ -79,15 +79,16 @@ cp path/to/icon.png plugins/example.hello/icon.png   # 可选
 ### 4. 计算 SHA-256 与文件大小
 
 ```sh
-sha256sum plugins/example.hello/example.hello-1.0.0.jar
-stat -c%s plugins/example.hello/example.hello-1.0.0.jar
+python3 - <<'PY'
+import hashlib, os
+p = 'plugins/example.hello/example.hello-1.0.0.jar'
+raw = open(p, 'rb').read()
+print('size:', len(raw))
+print('sha256:', hashlib.sha256(raw).hexdigest())
+PY
 ```
 
-macOS 可使用 `shasum -a 256 ...` 和 `stat -f%z ...`；Windows 可使用
-`certutil -hashfile <file> SHA256` 和 PowerShell 的 `(Get-Item <file>).Length`。
-
-`sha256` 必须是 64 位小写十六进制字符串，`size` 是十进制字节数。发布时必须填写真实值：
-客户端下载后会校验大小与 SHA-256，不符时删除临时文件并切换镜像重试，全部失败则报错。
+`sha256` 必须是 64 位小写十六进制字符串，`size` 是十进制字节数。客户端下载后会校验大小与 SHA-256。
 
 ### 5. 更新 `index.json`
 
@@ -191,16 +192,9 @@ macOS 可使用 `shasum -a 256 ...` 和 `stat -f%z ...`；Windows 可使用
 - **下载插件**：所有镜像并发下载到各自的临时文件，谁先完成并通过大小与 SHA-256 校验就用谁；其余任务取消并清理临时文件；单个 JAR 上限 32 MiB。
 - 镜像选择、测速细节、错误文案和缓存键的完整说明见 [docs/MARKET_API.md](docs/MARKET_API.md)。
 
-## 注意事项
+## 说明
 
-- **插件 API 版本 1**：当前宿主只支持 API v1；目录中的 `api_version` 表示插件编译所依据的接口版本。
-- **插件在启动器进程内运行**，拥有启动器应用的权限。只发布可信、可审查的插件；不要把账号令牌、密码或隐私数据放进插件或仓库。
-- **插件 JAR 必须只读**：加载前宿主会检查 `jar.canWrite()`，可写的 JAR 会被拒绝加载。通过插件中心安装时自动设为只读；不要试图在加载后修改已安装 JAR 所在目录中的文件。
-- **完整性而非身份认证**：`sha256` 只能验证文件未被篡改/损坏，不能证明作者身份；当前没有代码签名机制。发布方需自行保证仓库与账号安全。
-- **文件不可变**：同一版本号对应的 JAR 发布后不要替换内容；升级请提升 `version` 并使用新的 JAR 路径，同时更新 `sha256`、`size`、`updated_at`，最后更新 `index.json`。
-- **上传顺序**：先上传 JAR/图标，再更新 `index.json`。客户端可能在任何时刻读取目录，目录引用了不存在的文件时下载会失败并回退其他镜像后再报错。
-- **分支名**：客户端默认仓库配置只接受不含斜杠、长度 1–100 的 `[A-Za-z0-9._-]` 分支名（默认 `main`）；需要斜杠分支时请改用不含斜杠的分支或标签，并同步配置 `branch`。
-- **限速与大文件**：jsDelivr 等 CDN 对大文件或高频访问可能有限制；客户端总上限 32 MiB，比这更大的 JAR 无法通过市场下载。
-- **不要提交令牌**：`scripts/push-market.sh` 只读取环境变量 `GITHUB_TOKEN`，不会把令牌写入磁盘或提交历史；请勿在仓库文件中放置任何 PAT/token。
-- **公开仓库**：默认镜像不需要登录即可访问，因此仓库应为 public；私有仓库无法通过 raw/jsDelivr 匿名读取（客户端也不发送任何鉴权信息）。
-- **许可证**：发布插件前确认你拥有代码、图标等资源的发布权利，并在插件说明中标注许可证。
+- 面向 Android 启动器外部插件（DEX JAR，`api_version` 1）。
+- 先上传 JAR 与图标，最后更新 `index.json`。
+- 社区投稿仓库：`qianxingbuyiyu/ggbond-plugin-community`（启动器内「仓库」→「社区仓库」）。
+- 请勿把 GitHub Token 写入仓库或脚本；`scripts/push-market.sh` 只读取环境变量 `GITHUB_TOKEN`。
