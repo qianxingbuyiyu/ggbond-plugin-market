@@ -76,74 +76,31 @@ cp path/to/icon.png plugins/example.hello/icon.png   # 可选
 图标建议使用小尺寸 PNG（例如 192×192，压缩后尽量小）。没有图标时不要把 `icon` 写成不存在的路径，
 留空字符串或省略该字段即可。
 
-### 4. 计算 SHA-256 与文件大小
+### 4. 更新 `index.json`
 
-```sh
-python3 - <<'PY'
-import hashlib, os
-p = 'plugins/example.hello/example.hello-1.0.0.jar'
-raw = open(p, 'rb').read()
-print('size:', len(raw))
-print('sha256:', hashlib.sha256(raw).hexdigest())
-PY
-```
-
-`sha256` 必须是 64 位小写十六进制字符串，`size` 是十进制字节数。客户端下载后会校验大小与 SHA-256。
-
-### 5. 更新 `index.json`
-
-在 `plugins` 数组中追加条目（示例）：
+插件只需要填写名称、作者、版本和介绍；JAR 路径自动按 `plugins/<id>/<id>-<version>.jar` 读取，不需要填写 SHA-256 和文件大小：
 
 ```json
 {
   "schema": 1,
-  "updated_at": "2026-12-24T22:38:19+08:00",
+  "updated_at": "2026-12-25T00:00:00+08:00",
   "plugins": [
     {
       "id": "example.hello",
       "name": "示例插件",
-      "version": "1.0.0",
-      "summary": "发送问候事件的最小示例。",
-      "description": "在事件总线上发布 example.hello.ui 事件，用于验证安装与事件订阅。",
       "author": "example",
-      "tags": ["示例", "事件"],
-      "icon": "plugins/example.hello/icon.png",
-      "jar": "plugins/example.hello/example.hello-1.0.0.jar",
-      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-      "size": 12345,
-      "api_version": 1,
-      "min_app_version": "0.1.0",
-      "updated_at": "2026-12-24T22:38:19+08:00"
+      "version": "1.0.0",
+      "summary": "一句话介绍",
+      "description": "可选，较长说明"
     }
   ]
 }
 ```
 
-字段说明：
-
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `id` | string | 是 | 插件唯一 ID，`[A-Za-z0-9._-]{1,96}`，与插件 `id()` 返回值一致 |
-| `name` | string | 建议 | 显示名称；缺失时客户端回退为 `id` |
-| `version` | string | 建议 | 版本号，`[A-Za-z0-9._+-]{1,64}`；建议 `1.0.0` 形式 |
-| `summary` | string | 否 | 一行简介 |
-| `description` | string | 否 | 详细说明，可含换行 |
-| `author` | string | 否 | 作者或组织名 |
-| `tags` | string[] | 否 | 标签数组 |
-| `icon` | string | 否 | 仓库内相对路径，如 `plugins/example.hello/icon.png` |
-| `jar` | string | 是（可下载） | 仓库内相对路径，如 `plugins/example.hello/example.hello-1.0.0.jar` |
-| `sha256` | string | 强烈建议 | JAR 的小写 SHA-256；客户端在非空时强制校验 |
-| `size` | integer | 建议 | JAR 字节数；>0 时用于显示进度并校验实际大小；缺失/0 表示未知 |
-| `api_version` | integer | 建议 | 插件 API 版本，当前为 `1`；缺失按 `1` 处理 |
-| `min_app_version` | string | 否 | 插件要求的最低启动器版本，例如 `0.1.0`；客户端仅保存并暴露，不自动拦截（由 UI/安装流程判断） |
-| `updated_at` | string | 否 | 该插件条目的更新时间，建议 ISO 8601（带时区） |
-
-更新完 `index.json` 后，把顶层的 `updated_at` 改成当前时间（ISO 8601，例如
-`2026-12-24T22:38:19+08:00` 或 `2026-12-24T14:38:19Z`）。
-
-字段缺失或为 `null` 时客户端不会崩溃：字符串字段按空串处理，`size` 按 0 处理，
-`api_version` 按 1 处理，`tags` 缺失按空数组处理；`id` 缺失或不符合规则、或不是对象的条目会被跳过。
-`plugins` 缺失或不是数组时按空市场处理。客户端会按 `name` 排序后返回。
+- 必填：`id`、`name`、`author`、`version`。
+- 可选：`summary`、`description`。
+- `jar` 可省略，默认路径 `plugins/<id>/<id>-<version>.jar`；也可以手动指定。
+- `sha256`、`size` 不再要求；如果手动提供，客户端仍会校验。
 
 ### 6. 提交并推送
 
