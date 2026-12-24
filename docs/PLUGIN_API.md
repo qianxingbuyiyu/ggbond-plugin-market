@@ -495,3 +495,40 @@ jar tf build/example.hello-1.0.0.jar
   `docs/PLUGIN_API.md` 与启动器版本。
 - `min_app_version` 是市场目录中的声明字段，由启动器 UI/安装流程决定是否拦截；插件自身应在运行时
   对缺失的宿主能力做防御（例如可选接口用 `instanceof` 判断）。
+
+## 11. 内置网易 API（`PluginContext.apiCall`）
+
+APK 内置 `NeteaseApi`，插件可以用当前登录账号直接调用，不需要自己实现签名/HTTP：
+
+```java
+String json = context.apiCall("friends.list", "{}");
+// {"ok":true,"data":[{...好友原始字段...}]} 或 {"ok":false,"error":"..."}
+```
+
+该方法**同步执行**，运行在插件串行执行线程上，会阻塞插件事件直到请求结束，请避免高频调用。
+可用方法：
+
+| method | 参数 | 说明 |
+| --- | --- | --- |
+| `friends.list` | `{}` | 好友列表 |
+| `friends.multi` | `{"uids":["..."]}` | 批量好友详情 |
+| `friends.search` | `{"keyword":"昵称或邮箱"}` | 搜索玩家 |
+| `friends.recommend` | `{"offset":0,"length":6}` | 推荐好友 |
+| `friends.requests` | `{"offset":0,"length":30}` | 好友申请列表 |
+| `friends.add` | `{"uid":"...","message":"..."}` | 发送好友申请 |
+| `friends.reply` | `{"uid":"...","accept":true}` | 同意/拒绝好友申请 |
+| `rental.my` | `{"offset":0,"length":10}` | 我的租赁服 |
+| `rental.search` | `{"name":"..."}` | 搜索租赁服 |
+| `rental.rank` | `{"sort_type":0,"order_type":0,"offset":0}` | 租赁服榜单 |
+| `rental.update` | `server_id/name/visibility/password/image_url/min_level` | 修改租赁服 |
+| `rental.control` | `{"server_id":"...","status":0/1,"version":0}` | 开启/关闭/重置 |
+| `rental.world` | `{"server_id":"...","world_id":"..."}` | 租赁服世界设置 |
+| `mods.search` | `{"keyword":"...","offset":0,"length":10}` | 搜索模组 |
+| `mods.detail` | `{"item_id":"..."}` | 模组详情 |
+| `mods.keywords` | `{"keyword":"..."}` | 模组关键词联想 |
+| `lobby.rooms` | `{"count":20,"tag_id":0}` | 大厅房间 |
+| `lobby.invite` | `{"invite_uids":["..."],"item_id":"","room_id":"","invite_type":0}` | 邀请进入房间 |
+| `profile.bag` | `{"offset":0,"length":20,"first_type":0}` | 查看背包 |
+| `raw` | `{"path":"/...","body":{...}}` | 调用任意当前平台网关接口 |
+
+账号未登录、令牌失效或服务器返回错误时返回 `{"ok":false,"error":"..."}`，不会抛出到插件。
