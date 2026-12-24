@@ -1,82 +1,38 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-25T00:40:52+08:00",
+  "updated_at": "2026-12-25T02:54:13+08:00",
   "plugins": [
-    {
-      "id": "example.hello",
-      "name": "示例插件",
-      "version": "1.0.0",
-      "summary": "验证插件市场下载、安装和加载流程的示例插件。",
-      "description": "一个最小 LauncherPlugin 示例，声明了“发送问候”面板操作，可通过插件市场安装并立即启用。",
-      "author": "GGBond",
-      "tags": [
-        "示例",
-        "测试"
-      ],
-      "icon": "",
-      "jar": "plugins/example.hello/example.hello-1.0.0.jar",
-      "sha256": "92b079e5c66552f4181d2c6f2d15ba2f3ff2cdaec452e456a43ed50101799915",
-      "size": 1461,
-      "api_version": 1,
-      "min_app_version": "",
-      "updated_at": "2026-12-24T23:34:22+08:00"
-    },
     {
       "id": "ggbond.batch_commands",
       "name": "建筑 · 批量命令",
+      "author": "GGBond",
       "version": "1.0.0",
       "summary": "导入命令文件逐行发送，适合快速建筑。",
-      "description": "从应用文件选择命令文件，支持自动识别 UTF-8/UTF-16 BOM 或指定编码，按设定间隔逐行发送命令，可随时取消。",
-      "author": "GGBond",
-      "tags": [
-        "建筑",
-        "批量命令"
-      ],
-      "icon": "",
-      "jar": "plugins/ggbond.batch_commands/ggbond.batch_commands-1.0.0.jar",
-      "sha256": "3d854b475db4f8911d8f322c6916e80916ca18e59875d161e1e9ff4568b85930",
-      "size": 8011,
-      "api_version": 1,
-      "min_app_version": "",
-      "updated_at": "2026-12-25T00:40:52+08:00"
+      "description": "从应用文件选择命令文件，支持自动识别 UTF-8/UTF-16 BOM 或指定编码，按设定间隔逐行发送命令，可随时取消。"
     },
     {
       "id": "ggbond.midi_music",
       "name": "音乐播放",
+      "author": "GGBond",
       "version": "1.0.0",
       "summary": "解析 MIDI 文件并通过 playsound 播放。",
-      "description": "支持单个或多个 MIDI 文件循环、随机、单曲循环播放，选择音效 ID，可随时停止。",
-      "author": "GGBond",
-      "tags": [
-        "音乐",
-        "MIDI"
-      ],
-      "icon": "",
-      "jar": "plugins/ggbond.midi_music/ggbond.midi_music-1.0.0.jar",
-      "sha256": "2d3c7601bf7e81e8e170b8b0e213e7fac9fe08c462686cb3d5a7dba9265ecc4e",
-      "size": 10459,
-      "api_version": 1,
-      "min_app_version": "",
-      "updated_at": "2026-12-25T00:40:52+08:00"
+      "description": "支持单个或多个 MIDI 文件循环、随机、单曲循环播放，选择音效 ID，可随时停止。"
     },
     {
       "id": "ggbond.room_manager",
       "name": "房间管理",
+      "author": "GGBond",
       "version": "1.0.0",
       "summary": "自动处理聊天刷屏、白名单/黑名单并踢出玩家。",
-      "description": "按时间窗口统计聊天频率自动踢出刷屏玩家，支持管理员/白名单/仅白名单发言模式，并提供手动踢出操作。",
+      "description": "按时间窗口统计聊天频率自动踢出刷屏玩家，支持管理员/白名单/仅白名单发言模式，并提供手动踢出操作。"
+    },
+    {
+      "id": "example.hello",
+      "name": "示例插件",
       "author": "GGBond",
-      "tags": [
-        "管理",
-        "房间"
-      ],
-      "icon": "",
-      "jar": "plugins/ggbond.room_manager/ggbond.room_manager-1.0.0.jar",
-      "sha256": "a6202bacb41de49c7f8d80659bcfdc3577e6d62aa8a5fbefe51734f6afe5377e",
-      "size": 9497,
-      "api_version": 1,
-      "min_app_version": "",
-      "updated_at": "2026-12-25T00:40:52+08:00"
+      "version": "1.0.0",
+      "summary": "验证插件市场下载、安装和加载流程的示例插件。",
+      "description": "一个最小 LauncherPlugin 示例，声明了“发送问候”面板操作，可通过插件市场安装并立即启用。"
     }
   ]
 }
