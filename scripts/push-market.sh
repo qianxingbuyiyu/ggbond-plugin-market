@@ -121,6 +121,8 @@ def validate_index():
         seen_ids.add(plugin_id)
 
         jar = plugin.get("jar")
+        if not jar:
+            jar = "plugins/%s/%s-%s.jar" % (plugin_id, plugin_id, plugin.get("version") or "0")
         if not validate_repo_path(jar):
             fail(label + ".jar 路径不合法或缺失")
         jar_full = local_path(jar)
