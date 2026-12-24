@@ -45,4 +45,14 @@ public final class PluginContext {
     public boolean cancelFileTransfer(long transferId) {
         return transferId > 0 && host.cancelFileTransfer(transferId);
     }
+
+    /**
+     * Calls a built-in NetEase API synchronously. Returns JSON: {"ok":true,"data":...} or
+     * {"ok":false,"error":"..."}. Runs on the plugin's serial executor, so call sparingly.
+     * Built-in methods: friends.list/multi/search/recommend/requests/add/reply, rental.my/search/
+     * rank/update/control/world, mods.search/detail/keywords, lobby.rooms/invite, profile.bag, raw.
+     */
+    public String apiCall(String method, String argumentsJson) {
+        return host.apiCall(method, argumentsJson);
+    }
 }
