@@ -89,6 +89,10 @@ X19 动态签名（`X19Signer.computeDynamicToken`，PC/PE 共用）：
 - 原生事件与结构化解码见第 4 节；Java 插件可用 `PluginContext.sendCommand`、`sendPacket(packetId, payload)`、`emitEvent`、`engineState` 与 GFT1 文件发送。当前**没有** HTTP 调用桥接，扩展开关 API 必须在启动器 Java 侧新增实现。
 - 大文件 GFT1 帧：`GFT1 | transfer_id:u64be | total_size:u64be | offset:u64be | final:u8 | bytes`；单次 32 KiB 分块、发送队列约 96 KiB 水位、单文件上限 1 GiB，事件 `native.file_transfer` 回报进度与取消结果。
 
+## 1.5 已内置到 APK 的扩展 API（`NeteaseApi` / `PluginContext.apiCall`）
+
+以下接口已在 APK 内实现并可直接使用（不再只是文档）：`friends.list`（`/user-allfriends-with-detail`）、`friends.requests`（`/user-addme-friends/`）、`friends.search`、`friends.add`、`friends.reply`、`friends.recommend`、`friends.multi`、`rental.my`、`rental.search`、`rental.rank`、`rental.update`、`rental.control`、`rental.world`、`mods.search`、`mods.detail`、`mods.keywords`、`lobby.rooms`、`lobby.invite`、`profile.bag`，以及任意网关路径的 `raw` 调用。插件通过 `PluginContext.apiCall(method, argumentsJson)` 使用；账号页也内置了“好友列表 / 好友申请 / 推荐好友 / 搜索玩家 / 我的租赁服 / 搜索模组”入口。下列抓包表格中其余接口仍为参考清单，可先用 `raw` 调用验证后再封装。
+
 ## 2. 扩展 API 清单（来自 `WY-MC-API-Collection`）
 
 该仓库共 **81 个操作目录**、555 个 request 文件；排除 `drpf-g79.proxima.nie.netease.com`（行为/埋点上报）、`*.fp.ps.netease.com`（文件 review）、`salog`、`diagnostic-log`、`whoami`、`netlink-sigma`、`g79.update.netease.com` 等辅助请求后，保留 `g79apigatewayobt.minecraft.cn`、`g79mclobt.minecraft.cn` 与 `g79mcltransfer.minecraft.cn`，得到 **112 个去重网关端点**（`x19-apigateway` 在本集合中仅见 telemetry 的 `/diagnostic-log`，故未纳入）。下表按操作列出 1 条主请求，其他相关请求放在“配套”。
