@@ -6,9 +6,9 @@
       "id": "ggbond.batch_commands",
       "name": "建筑 · 批量命令",
       "author": "GGBond",
-      "version": "1.0.0",
-      "summary": "导入命令文件逐行发送，适合快速建筑。",
-      "description": "从应用文件选择命令文件，支持自动识别 UTF-8/UTF-16 BOM 或指定编码，按设定间隔逐行发送命令，可随时取消。"
+      "version": "1.1.0",
+      "summary": "导入命令文件，按每秒指定条数发送命令。",
+      "description": "按每秒命令数控制发送速度，支持进度与实时速度显示，可随时取消。"
     },
     {
       "id": "ggbond.midi_music",
