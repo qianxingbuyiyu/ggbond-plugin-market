@@ -39,6 +39,7 @@ cp "$TMP/dex/classes.dex" "$TMP/jarroot/classes.dex"
 printf '%s\n' "$IMPL" > "$TMP/jarroot/META-INF/services/com.ggbond.launcher.LauncherPlugin"
 if [ -z "$OUT" ]; then OUT="$ROOT/plugins/${IMPL##*.}-1.0.0.jar"; fi
 mkdir -p "$(dirname "$OUT")"
+OUT="$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
 (cd "$TMP/jarroot" && jar cf "$OUT" .)
 chmod 444 "$OUT" 2>/dev/null || true
 echo "built: $OUT"
