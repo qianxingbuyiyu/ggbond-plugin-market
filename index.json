@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-28T00:36:00+08:00",
+  "plugins": [
+    {
+      "id": "ggbond.batch_commands",
+      "name": "导入导出",
+      "version": "1.1.0",
+      "author": "GGBond",
+      "summary": ".txt、.mcfunction、.nbt、.mcstructure、.schem、.schematic",
+      "description": "",
+      "source": "plugins/ggbond.batch_commands/ggbond.batch_commands-1.1.0.zip",
+      "sha256": "40ce2c153c8c7955e54848332326431c049312f7549697e97b483669679ac353",
+      "size": 2078,
+      "updated_at": "2026-12-28T00:36:00+08:00"
+    },
+    {
+      "id": "ggbond.midi_music",
+      "name": "音乐播放",
+      "version": "1.0.0",
+      "author": "GGBond",
+      "summary": "MIDI 播放",
+      "description": "",
+      "source": "plugins/ggbond.midi_music/ggbond.midi_music-1.0.0.zip",
+      "sha256": "d1e57f1db51a38fcf5a9adf07772243e308d9b7ea754587a8ebba5b3e3859830",
+      "size": 1331,
+      "updated_at": "2026-12-28T00:36:00+08:00"
+    },
+    {
+      "id": "ggbond.room_manager",
+      "name": "房间管理",
+      "version": "1.0.0",
+      "author": "GGBond",
+      "summary": "聊天刷屏踢人",
+      "description": "",
+      "source": "plugins/ggbond.room_manager/ggbond.room_manager-1.0.0.zip",
+      "sha256": "946cf5fe0f05ea8dbb14c98a8d6fd8b47a9b9631dd8a6000d192befa929f4738",
+      "size": 2606,
+      "updated_at": "2026-12-28T00:36:00+08:00"
+    }
+  ]
+}
