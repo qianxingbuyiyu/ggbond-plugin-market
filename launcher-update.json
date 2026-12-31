@@ -1,10 +1,10 @@
 {
-  "versionCode": 115,
+  "versionCode": 116,
   "versionName": "1.1.5",
   "downloadUrl": "https://github.com/qianxingbuyiyu/ggbond-plugin-market/releases/download/launcher-v1.1.5/ggbond-launcher-1.1.5-release.apk",
   "mirrors": [
     "https://gh-proxy.com/https://github.com/qianxingbuyiyu/ggbond-plugin-market/releases/download/launcher-v1.1.5/ggbond-launcher-1.1.5-release.apk"
   ],
-  "sha256": "f57a338f86cd12a8e50b85046157921afdab45d37bb566b6b59decfeb1a666a2",
-  "size": 4995564
+  "sha256": "8878cd747a838842e31c4a175c13b1bf1a2d496f9287f50e491a8e4bb961594d",
+  "size": 5004945
 }
