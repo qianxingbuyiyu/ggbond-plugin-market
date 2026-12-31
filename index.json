@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-31T23:53:00+08:00",
+  "updated_at": "2027-01-01T01:10:00+08:00",
   "plugins": [
     {
       "id": "ggbond.batch_commands",
@@ -41,14 +41,14 @@
     {
       "id": "ggbond.chat_bridge",
       "name": "群聊互通",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "GGBond",
       "summary": "QQ 官方机器人 / OneBot（HTTP、WS）群聊互通",
       "description": "把游戏聊天与 QQ 群消息双向转发，支持 QQ 官方机器人和 OneBot v11（HTTP、WebSocket），可自定义转发格式和忽略前缀。",
-      "source": "plugins/ggbond.chat_bridge/ggbond.chat_bridge-1.0.0.zip",
-      "sha256": "6666a3c56fb9941e7c5e3d682b16dca262b3917a43425db0f0fc75718bb107a3",
-      "size": 11430,
-      "updated_at": "2026-12-31T23:53:00+08:00"
+      "source": "plugins/ggbond.chat_bridge/ggbond.chat_bridge-1.0.1.zip",
+      "sha256": "eb7166d283104b2e17f48a84b69bb7bd6e1c8243e00756fdb13a993b3a631bb9",
+      "size": 11585,
+      "updated_at": "2027-01-01T01:10:00+08:00"
     },
     {
       "id": "ggbond.player_info",
