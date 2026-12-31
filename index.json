@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2027-01-01T01:50:00+08:00",
+  "updated_at": "2027-01-01T02:55:00+08:00",
   "plugins": [
     {
       "id": "ggbond.batch_commands",
@@ -10,9 +10,9 @@
       "summary": "结构文件导入导出",
       "description": "导入/导出格式：mcstructure、bdx、schem、schematic、nbt、building、json、txt",
       "source": "plugins/ggbond.batch_commands/ggbond.batch_commands-1.2.0.zip",
-      "sha256": "2e127f47b533ebb89151c46062c65525b8ae2e8e076c07ec2c35f3c9a5c8d3da",
-      "size": 2124,
-      "updated_at": "2026-12-31T23:53:00+08:00"
+      "sha256": "87a311600b4615c64491b47ec8b09c838a246fa9e0a803f429b88ebce865e354",
+      "size": 2212,
+      "updated_at": "2027-01-01T02:55:00+08:00"
     },
     {
       "id": "ggbond.midi_music",
@@ -22,21 +22,21 @@
       "summary": "MIDI 歌单播放",
       "description": "用游戏音符播放 MIDI 歌单，支持顺序播放、随机播放、单曲循环。",
       "source": "plugins/ggbond.midi_music/ggbond.midi_music-1.0.0.zip",
-      "sha256": "c77611e32d4fc548c539104d9c3ea9fb15c31b93e986ff72dc62041eeb054166",
-      "size": 1576,
-      "updated_at": "2026-12-31T23:53:00+08:00"
+      "sha256": "9b9fcfc0e6bdc0bef51c3a6b8a5e273e2caf6c99cc1c2dce012fcb56b1f900c6",
+      "size": 1648,
+      "updated_at": "2027-01-01T02:55:00+08:00"
     },
     {
       "id": "ggbond.room_manager",
       "name": "房间管理",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "GGBond",
       "summary": "聊天刷屏踢人",
       "description": "自动检测并踢出刷屏玩家；玩家列表加入时按固定 UID 检测并踢出目标，改名后仍能识别；名单每次启动从 GitHub 读取。",
-      "source": "plugins/ggbond.room_manager/ggbond.room_manager-1.0.1.zip",
-      "sha256": "c42937309f9732409941ad7b926310cdab9977f3943daeb28802c936fe22eb67",
-      "size": 3940,
-      "updated_at": "2026-12-31T23:53:00+08:00"
+      "source": "plugins/ggbond.room_manager/ggbond.room_manager-1.0.2.zip",
+      "sha256": "8911570d4618e344b0b59c57249ce423e011ede61de79c1fd1ac1192cfff5a18",
+      "size": 4069,
+      "updated_at": "2027-01-01T02:55:00+08:00"
     },
     {
       "id": "ggbond.player_info",
@@ -46,21 +46,21 @@
       "summary": "按玩家名/UID 查询玩家资料",
       "description": "聚合玩家资料、在线状态、游戏等级、VIP、登录渠道、签名、头像和好友关系等信息。",
       "source": "plugins/ggbond.player_info/ggbond.player_info-1.1.1.zip",
-      "sha256": "2fffd3d86e07a103413834f8186ecc3baa108fefd6550116534ebb62696b004a",
-      "size": 2219,
-      "updated_at": "2027-01-01T01:50:00+08:00"
+      "sha256": "f19011cf6831ac82a4326016a26d7cf853afd1ec13fa6d821eba4e969329cd2b",
+      "size": 2295,
+      "updated_at": "2027-01-01T02:55:00+08:00"
     },
     {
       "id": "ggbond.qq_official",
       "name": "QQ群聊",
       "version": "1.0.0",
       "author": "GGBond",
-      "summary": "QQ官方机器人扫码绑定",
+      "summary": "QQ 官方机器人 / OneBot（HTTP、WS）群聊互通",
       "description": "QQ官方机器人扫码绑定，游戏聊天与QQ群双向转发",
       "source": "plugins/ggbond.qq_official/ggbond.qq_official-1.0.0.zip",
-      "sha256": "9543a6f743fcd29568fbb19218f18af245628d869d5c7170ffbce9b4f04ee8ad",
-      "size": 11414,
-      "updated_at": "2027-01-01T01:40:00+08:00"
+      "sha256": "5e5b89ecf506f01de47421399a1ac5bc04bccda8f242f15b6e971f1382dea1b4",
+      "size": 12456,
+      "updated_at": "2027-01-01T02:55:00+08:00"
     }
   ]
 }
