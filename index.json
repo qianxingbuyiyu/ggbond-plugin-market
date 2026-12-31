@@ -1,42 +1,66 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-28T00:36:00+08:00",
+  "updated_at": "2026-12-31T23:53:00+08:00",
   "plugins": [
     {
       "id": "ggbond.batch_commands",
       "name": "导入导出",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "GGBond",
-      "summary": ".txt、.mcfunction、.nbt、.mcstructure、.schem、.schematic",
-      "description": "",
-      "source": "plugins/ggbond.batch_commands/ggbond.batch_commands-1.1.0.zip",
-      "sha256": "40ce2c153c8c7955e54848332326431c049312f7549697e97b483669679ac353",
-      "size": 2078,
-      "updated_at": "2026-12-28T00:36:00+08:00"
+      "summary": "结构文件导入导出",
+      "description": "导入/导出格式：mcstructure、bdx、schem、schematic、nbt、building、json、txt",
+      "source": "plugins/ggbond.batch_commands/ggbond.batch_commands-1.2.0.zip",
+      "sha256": "2e127f47b533ebb89151c46062c65525b8ae2e8e076c07ec2c35f3c9a5c8d3da",
+      "size": 2124,
+      "updated_at": "2026-12-31T23:53:00+08:00"
     },
     {
       "id": "ggbond.midi_music",
-      "name": "音乐播放",
+      "name": "播放MIDI",
       "version": "1.0.0",
       "author": "GGBond",
-      "summary": "MIDI 播放",
-      "description": "",
+      "summary": "MIDI 歌单播放",
+      "description": "用游戏音符播放 MIDI 歌单，支持顺序播放、随机播放、单曲循环。",
       "source": "plugins/ggbond.midi_music/ggbond.midi_music-1.0.0.zip",
-      "sha256": "d1e57f1db51a38fcf5a9adf07772243e308d9b7ea754587a8ebba5b3e3859830",
-      "size": 1331,
-      "updated_at": "2026-12-28T00:36:00+08:00"
+      "sha256": "c77611e32d4fc548c539104d9c3ea9fb15c31b93e986ff72dc62041eeb054166",
+      "size": 1576,
+      "updated_at": "2026-12-31T23:53:00+08:00"
     },
     {
       "id": "ggbond.room_manager",
       "name": "房间管理",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "GGBond",
       "summary": "聊天刷屏踢人",
-      "description": "",
-      "source": "plugins/ggbond.room_manager/ggbond.room_manager-1.0.0.zip",
-      "sha256": "946cf5fe0f05ea8dbb14c98a8d6fd8b47a9b9631dd8a6000d192befa929f4738",
-      "size": 2606,
-      "updated_at": "2026-12-28T00:36:00+08:00"
+      "description": "自动检测并踢出刷屏玩家；玩家列表加入时按固定 UID 检测并踢出目标，改名后仍能识别；名单每次启动从 GitHub 读取。",
+      "source": "plugins/ggbond.room_manager/ggbond.room_manager-1.0.1.zip",
+      "sha256": "c42937309f9732409941ad7b926310cdab9977f3943daeb28802c936fe22eb67",
+      "size": 3940,
+      "updated_at": "2026-12-31T23:53:00+08:00"
+    },
+    {
+      "id": "ggbond.chat_bridge",
+      "name": "群聊互通",
+      "version": "1.0.0",
+      "author": "GGBond",
+      "summary": "QQ 官方机器人 / OneBot（HTTP、WS）群聊互通",
+      "description": "把游戏聊天与 QQ 群消息双向转发，支持 QQ 官方机器人和 OneBot v11（HTTP、WebSocket），可自定义转发格式和忽略前缀。",
+      "source": "plugins/ggbond.chat_bridge/ggbond.chat_bridge-1.0.0.zip",
+      "sha256": "6666a3c56fb9941e7c5e3d682b16dca262b3917a43425db0f0fc75718bb107a3",
+      "size": 11430,
+      "updated_at": "2026-12-31T23:53:00+08:00"
+    },
+    {
+      "id": "ggbond.player_info",
+      "name": "玩家信息查询",
+      "version": "1.0.0",
+      "author": "GGBond",
+      "summary": "按玩家名查询网易资料接口返回的全部字段",
+      "description": "输入玩家名，聚合好友搜索、玩家资料、好友详情和用户详情返回的全部公开原始字段。网易这些接口不返回注册邮箱或手机号。",
+      "source": "plugins/ggbond.player_info/ggbond.player_info-1.0.0.zip",
+      "sha256": "4896967616ff95dfaa7707273e9a81366ce347c72597cb8d575a083162d7955a",
+      "size": 1103,
+      "updated_at": "2026-12-31T23:53:00+08:00"
     }
   ]
 }
