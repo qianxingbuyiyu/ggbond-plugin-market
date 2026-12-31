@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2027-01-01T01:45:00+08:00",
+  "updated_at": "2027-01-01T01:50:00+08:00",
   "plugins": [
     {
       "id": "ggbond.batch_commands",
@@ -41,14 +41,14 @@
     {
       "id": "ggbond.player_info",
       "name": "玩家信息查询",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "GGBond",
-      "summary": "按玩家名查询网易资料接口返回的全部字段",
-      "description": "输入玩家名或 UID，聚合好友搜索、玩家资料、好友详情和用户详情返回的公开字段。注意：网易公开接口不返回注册邮箱、手机号或注册时间。",
-      "source": "plugins/ggbond.player_info/ggbond.player_info-1.1.0.zip",
-      "sha256": "d4c4d24e32b88b9cc06d7b6a6655a2618bc71562da9a895b0a03d5a94aeba406",
-      "size": 2401,
-      "updated_at": "2027-01-01T01:45:00+08:00"
+      "summary": "按玩家名/UID 查询玩家资料",
+      "description": "聚合玩家资料、在线状态、游戏等级、VIP、登录渠道、签名、头像和好友关系等信息。",
+      "source": "plugins/ggbond.player_info/ggbond.player_info-1.1.1.zip",
+      "sha256": "2fffd3d86e07a103413834f8186ecc3baa108fefd6550116534ebb62696b004a",
+      "size": 2219,
+      "updated_at": "2027-01-01T01:50:00+08:00"
     },
     {
       "id": "ggbond.qq_official",
