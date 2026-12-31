@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2027-01-01T01:10:00+08:00",
+  "updated_at": "2027-01-01T01:40:00+08:00",
   "plugins": [
     {
       "id": "ggbond.batch_commands",
@@ -39,18 +39,6 @@
       "updated_at": "2026-12-31T23:53:00+08:00"
     },
     {
-      "id": "ggbond.chat_bridge",
-      "name": "群聊互通",
-      "version": "1.0.1",
-      "author": "GGBond",
-      "summary": "QQ 官方机器人 / OneBot（HTTP、WS）群聊互通",
-      "description": "把游戏聊天与 QQ 群消息双向转发，支持 QQ 官方机器人和 OneBot v11（HTTP、WebSocket），可自定义转发格式和忽略前缀。",
-      "source": "plugins/ggbond.chat_bridge/ggbond.chat_bridge-1.0.1.zip",
-      "sha256": "eb7166d283104b2e17f48a84b69bb7bd6e1c8243e00756fdb13a993b3a631bb9",
-      "size": 11585,
-      "updated_at": "2027-01-01T01:10:00+08:00"
-    },
-    {
       "id": "ggbond.player_info",
       "name": "玩家信息查询",
       "version": "1.0.0",
@@ -61,6 +49,18 @@
       "sha256": "4896967616ff95dfaa7707273e9a81366ce347c72597cb8d575a083162d7955a",
       "size": 1103,
       "updated_at": "2026-12-31T23:53:00+08:00"
+    },
+    {
+      "id": "ggbond.qq_official",
+      "name": "QQ群聊",
+      "version": "1.0.0",
+      "author": "GGBond",
+      "summary": "QQ官方机器人扫码绑定",
+      "description": "QQ官方机器人扫码绑定，游戏聊天与QQ群双向转发",
+      "source": "plugins/ggbond.qq_official/ggbond.qq_official-1.0.0.zip",
+      "sha256": "9543a6f743fcd29568fbb19218f18af245628d869d5c7170ffbce9b4f04ee8ad",
+      "size": 11414,
+      "updated_at": "2027-01-01T01:40:00+08:00"
     }
   ]
 }
